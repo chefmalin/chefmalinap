@@ -2199,17 +2199,59 @@ addLink();show();window.addEventListener('hashchange',show);document.addEventLis
 /* L'accueil conserve son nœud d'origine : le clonage complet provoquait un clignotement. */
 </script>
 <script id="nutrichef-pipo-spoon-lift">
-/* Le clic conserve Pipo actuel et montre uniquement sa cuillère levée. */
+/* Composite the raised arm onto the original frame, preserving its dimensions. */
+const pipoSpoonFrame = (async () => {
+  const loadFrame = async name => {
+    const image = new Image();
+    image.src = 'nutrichef-assets-v2/' + name;
+    await image.decode();
+    return image;
+  };
+  const [base, raised] = await Promise.all([
+    loadFrame('pipo-accueil-final.png'),
+    loadFrame('pipo-accueil-cuillere-animation.png'),
+  ]);
+  if (base.width !== raised.width || base.height !== raised.height) return null;
+  const frame = document.createElement('canvas');
+  frame.width = base.width;
+  frame.height = base.height;
+  const context = frame.getContext('2d');
+  context.drawImage(base, 0, 0);
+  // Both source frames are 2172 × 724. Only the arm and spoon region is blended.
+  const patch = document.createElement('canvas');
+  patch.width = 253;
+  patch.height = 253;
+  const blend = patch.getContext('2d');
+  blend.drawImage(raised, 790, 307, 253, 253, 0, 0, 253, 253);
+  blend.globalCompositeOperation = 'destination-in';
+  const feather = (x, y) => {
+    const gradient = blend.createLinearGradient(0, 0, x, y);
+    gradient.addColorStop(0, 'transparent');
+    gradient.addColorStop(0.06, 'black');
+    gradient.addColorStop(0.94, 'black');
+    gradient.addColorStop(1, 'transparent');
+    blend.fillStyle = gradient;
+    blend.fillRect(0, 0, 253, 253);
+  };
+  feather(253, 0);
+  feather(0, 253);
+  context.drawImage(patch, 790, 307);
+  return new Promise(resolve => frame.toBlob(blob => resolve(blob && URL.createObjectURL(blob))));
+})().catch(() => null);
+
 document.addEventListener('click', event => {
   const pipo = event.target.closest('#app .pipo-greeting[data-action="greet-pipo"]');
   if (!pipo) return;
   event.preventDefault();
   event.stopImmediatePropagation();
-  const cookingSrc = pipo.dataset.cookingSrc || pipo.currentSrc || pipo.src;
-  pipo.dataset.cookingSrc = cookingSrc;
-  window.clearTimeout(window.pipoHelloTimer);
-  pipo.src = 'nutrichef-assets-v2/pipo-accueil-cuillere-animation.png';
-  window.pipoHelloTimer = window.setTimeout(() => { pipo.src = cookingSrc; }, 900);
+  void pipoSpoonFrame.then(frame => {
+    if (!frame || !pipo.isConnected) return;
+    const cookingSrc = pipo.dataset.cookingSrc || pipo.getAttribute('src');
+    pipo.dataset.cookingSrc = cookingSrc;
+    window.clearTimeout(window.pipoHelloTimer);
+    pipo.src = frame;
+    window.pipoHelloTimer = window.setTimeout(() => { pipo.src = cookingSrc; }, 900);
+  });
 }, true);
 </script>
 <script id="nutrichef-home-choice-navigation">
