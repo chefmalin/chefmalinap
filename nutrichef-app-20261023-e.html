@@ -945,7 +945,7 @@ html{overflow-x:hidden;-webkit-text-size-adjust:100%}body{overflow-x:hidden}butt
 </style><link rel="stylesheet" href="nutrichef-profile-clarity.css">
 <link rel="preload" as="image" href="nutrichef-assets-v2/pipo-accueil-final.png" fetchpriority="high">
 <link rel="stylesheet" href="nutrichef-auth.css">
-<style id="nutrichef-first-paint">#app { visibility: hidden; }</style>
+<style id="nutrichef-first-paint">body { visibility: hidden; }</style>
 
 </head><body><header class="top"><a class="profile-chip" href="#profil" id="profile-link"><img src="nutrichef-assets-v2/image-01.png" alt="Tête de Pipo"><span>Profil</span><i class="dot" aria-label="Profil à compléter"></i></a><a class="brand" href="#accueil">Nutri<span>Chef</span><small>LE BONHEUR DE BIEN MANGER</small></a><nav aria-label="Navigation principale"><a href="#accueil">Accueil</a><a href="#calendrier">Mon calendrier</a><a href="#courses">Ma liste de courses</a><a href="#restes">Chef, il m’en reste !</a></nav></header><main id="app"></main><footer>NutriChef · Cuisiner simplement, à votre rythme.<br><small>Vos informations sont enregistrées sur cet appareil. <a href="#donnees">Gérer mes données</a></small></footer><div id="toast" role="status" aria-live="polite"></div><dialog id="recipe-modal"><button class="close" aria-label="Fermer">×</button><div id="recipe-body"></div></dialog><script>(async()=>{
 const exclusions=['Gluten','Lactose','Fruits à coque','Arachides','Œufs','Soja','Porc','Bœuf','Poisson','Fruits de mer'];
@@ -2288,5 +2288,15 @@ document.addEventListener('click', event => {
   [0, 150, 700, 1700].forEach(delay => window.setTimeout(paint, delay));
 })();
 </script>
-<script>document.getElementById('nutrichef-first-paint').remove();</script>
+<script>
+(() => {
+  const reveal = () => document.getElementById('nutrichef-first-paint')?.remove();
+  const heroImage = document.querySelector('#app .hero-art');
+  if (!heroImage || typeof heroImage.decode !== 'function') {
+    reveal();
+    return;
+  }
+  heroImage.decode().then(reveal, reveal);
+})();
+</script>
 <script src="nutrichef-auth.js?v=public-access-1"></script></body></html>
