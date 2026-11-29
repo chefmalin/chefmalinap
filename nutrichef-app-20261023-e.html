@@ -2208,7 +2208,7 @@ document.addEventListener('click', event => {
   const cookingSrc = pipo.dataset.cookingSrc || pipo.currentSrc || pipo.src;
   pipo.dataset.cookingSrc = cookingSrc;
   window.clearTimeout(window.pipoHelloTimer);
-  pipo.src = 'nutrichef-assets-v2/pipo-accueil-cuillere-levee.png';
+  pipo.src = 'nutrichef-assets-v2/pipo-accueil-cuillere-animation.png';
   window.pipoHelloTimer = window.setTimeout(() => { pipo.src = cookingSrc; }, 900);
 }, true);
 </script>
